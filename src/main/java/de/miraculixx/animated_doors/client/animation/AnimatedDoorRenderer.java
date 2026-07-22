@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.miraculixx.animated_doors.client.AnimatedDoorsClient;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelLighter;
@@ -97,7 +97,7 @@ public final class AnimatedDoorRenderer {
                 return;
             }
 
-            int lightCoords = LevelRenderer.getLightCoords(minecraft.level, pos);
+            int lightCoords = LightCoordsUtil.getLightCoords(minecraft.level, pos);
             CardinalLighting cardinalLighting = minecraft.level.cardinalLighting();
             RenderType renderType = model.hasMaterialFlag(BakedQuad.FLAG_TRANSLUCENT)
                 ? RenderTypes.translucentMovingBlock()

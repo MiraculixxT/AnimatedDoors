@@ -130,7 +130,7 @@ public final class AnimatedDoorsConfigScreen extends Screen {
     @Override
     public void onClose() {
         config.save();
-        Minecraft.getInstance().setScreen(parent);
+        Minecraft.getInstance().gui.setScreen(parent);
     }
 
     private Button toggleButton(int x, int y, int width, String label, BooleanSupplier getter, Consumer<Boolean> setter) {

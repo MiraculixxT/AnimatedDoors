@@ -26,6 +26,15 @@ repositories {
         name = "TerraformersMC"
         url = uri("https://maven.terraformersmc.com/releases")
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = uri("https://api.modrinth.com/maven")
+            }
+        }
+        filter { includeGroup("maven.modrinth") }
+    }
 }
 
 dependencies {
@@ -39,14 +48,20 @@ dependencies {
     println("FabricLoader: ${outlet.loaderVersion()}\nFabricAPI: ${outlet.fapiVersion()}")
     implementation("net.fabricmc:fabric-loader:${outlet.loaderVersion()}")
     implementation("net.fabricmc.fabric-api:fabric-api:${outlet.fapiVersion()}")
-    compileOnly("com.terraformersmc:modmenu:18.0.0-beta.1")
-    runtimeOnly("com.terraformersmc:modmenu:18.0.0-beta.1")
+    compileOnly("com.terraformersmc:modmenu:20.0.1")
+    runtimeOnly("com.terraformersmc:modmenu:20.0.1")
+
+    // Latest Sodium + Iris for the runClient dev environment
+    val sodium = outlet.latestModrinthModVersion("sodium", setOf(gameVersion), setOf("fabric"))
+    val iris = outlet.latestModrinthModVersion("iris", setOf(gameVersion), setOf("fabric"))
+    runtimeOnly("maven.modrinth:sodium:$sodium")
+    runtimeOnly("maven.modrinth:iris:$iris")
 
     //
     // NeoForge compile stubs for the universal sources
     //
     compileOnly("net.neoforged:neoforge:${properties["neoForgeVersion"]}")
-    compileOnly("net.neoforged.fancymodloader:loader:11.0.13")
+    compileOnly("net.neoforged.fancymodloader:loader:11.0.14")
     compileOnly("net.neoforged:bus:8.0.5")
     compileOnly("net.neoforged:mergetool:2.0.7:api")
 }
