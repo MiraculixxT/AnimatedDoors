@@ -52,7 +52,7 @@ public final class UpdateManager {
             outdated = true;
         }
 
-        if (DEBUG && outdated && latest.files != null && !latest.files.isEmpty()) { // never call, mod is client side
+        if (DEBUG && latest.files != null && !latest.files.isEmpty()) { // never call, mod is client side
             update(latest.files.getFirst(), configDir);
         }
 
@@ -145,19 +145,19 @@ public final class UpdateManager {
     }
 
     private static void update(ModrinthFile file, Path configDir) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) URI.create(file.url).toURL().openConnection();
-        connection.setConnectTimeout(10_000);
-        connection.setReadTimeout(30_000);
-
-        try {
-            byte[] content = connection.getInputStream().readAllBytes();
-            Path targetFolder = configDir.resolve("AnimatedDoors").resolve("update");
-            Files.createDirectories(targetFolder);
-            Path targetFile = targetFolder.resolve(file.filename);
-            Files.write(targetFile, content);
-        } finally {
-            connection.disconnect();
-        }
+//        HttpURLConnection connection = (HttpURLConnection) URI.create(file.url).toURL().openConnection();
+//        connection.setConnectTimeout(10_000);
+//        connection.setReadTimeout(30_000);
+//
+//        try {
+//            byte[] content = connection.getInputStream().readAllBytes();
+//            Path targetFolder = configDir.resolve("AnimatedDoors").resolve("update");
+//            Files.createDirectories(targetFolder);
+//            Path targetFile = targetFolder.resolve(file.filename);
+//            Files.write(targetFile, content);
+//        } finally {
+//            connection.disconnect();
+//        }
     }
 
     private static String installedVersion(String modVersion) {

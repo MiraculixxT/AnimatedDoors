@@ -49,7 +49,7 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${outlet.loaderVersion()}")
     implementation("net.fabricmc.fabric-api:fabric-api:${outlet.fapiVersion()}")
     compileOnly("com.terraformersmc:modmenu:20.0.1")
-    runtimeOnly("com.terraformersmc:modmenu:20.0.1")
+    //runtimeOnly("com.terraformersmc:modmenu:20.0.1")
 
     // Latest Sodium + Iris for the runClient dev environment
     val sodium = outlet.latestModrinthModVersion("sodium", setOf(gameVersion), setOf("fabric"))
@@ -61,7 +61,7 @@ dependencies {
     // NeoForge compile stubs for the universal sources
     //
     compileOnly("net.neoforged:neoforge:${properties["neoForgeVersion"]}")
-    compileOnly("net.neoforged.fancymodloader:loader:11.0.14")
+    compileOnly("net.neoforged.fancymodloader:loader:12.0.0")
     compileOnly("net.neoforged:bus:8.0.5")
     compileOnly("net.neoforged:mergetool:2.0.7:api")
 }
