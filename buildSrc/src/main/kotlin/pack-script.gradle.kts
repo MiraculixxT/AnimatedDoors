@@ -1,7 +1,7 @@
 //
 // Pack Building
 //
-val woodTypes = listOf("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped")
+val woodTypes = listOf("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "poplar", "bamboo", "crimson", "warped")
 val extraTypes = listOf("iron", "copper", "exposed_copper", "weathered_copper", "oxidized_copper", "waxed_copper", "waxed_exposed_copper", "waxed_weathered_copper", "waxed_oxidized_copper")
 val allTypes = woodTypes + extraTypes
 val waxedTrapdoorModelRedirects = mapOf(

@@ -120,8 +120,8 @@ public final class AnimatedDoorsConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(font, title, width / 2, 10, -1);
         graphics.centeredText(font, Component.literal("Animation Settings"), width / 2, animationTitleY, -1);
         graphics.centeredText(font, Component.literal("Linking Settings"), width / 2, linkingTitleY, -1);

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.miraculixx.animated_doors.client.AnimatedDoorsClient;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -155,7 +156,7 @@ public final class AnimatedDoorRenderer {
             Vector3f normal = transformedNormal(quad, transform);
             boolean softenAo = shouldSoftenSmoothAo(state);
             float normalShade = shade(normal, level.cardinalLighting());
-            int softenedColor = ARGB.colorFromFloat(1.0f, normalShade, normalShade, normalShade);
+            int softenedBrightness = ARGB.as8BitChannel(normalShade);
             float xWeight = normal.x() * normal.x();
             float yWeight = normal.y() * normal.y();
             float zWeight = normal.z() * normal.z();
@@ -172,18 +173,18 @@ public final class AnimatedDoorRenderer {
             QuadInstance yLighting = prepareDirectionalSmoothQuad(level, pos, state, quad, transform, normal.y() >= 0.0f ? Direction.UP : Direction.DOWN);
             QuadInstance zLighting = prepareDirectionalSmoothQuad(level, pos, state, quad, transform, normal.z() >= 0.0f ? Direction.SOUTH : Direction.NORTH);
 
-            int[] colors = new int[BakedQuad.VERTEX_COUNT];
+            short[] brightness = new short[BakedQuad.VERTEX_COUNT];
             int[] lightCoords = new int[BakedQuad.VERTEX_COUNT];
             for (int vertex = 0; vertex < BakedQuad.VERTEX_COUNT; vertex++) {
-                int color = weightedColor(
-                    xLighting.getColor(vertex),
-                    yLighting.getColor(vertex),
-                    zLighting.getColor(vertex),
+                int value = weightedChannel(
+                    xLighting.getBrightness(vertex),
+                    yLighting.getBrightness(vertex),
+                    zLighting.getBrightness(vertex),
                     xWeight,
                     yWeight,
                     zWeight
                 );
-                colors[vertex] = softenAo ? softenColor(color, softenedColor) : color;
+                brightness[vertex] = (short) (softenAo ? softenChannel(value, softenedBrightness) : value);
                 lightCoords[vertex] = LightCoordsUtil.smoothWeightedBlend(
                     xLighting.getLightCoords(vertex),
                     yLighting.getLightCoords(vertex),
@@ -195,7 +196,7 @@ public final class AnimatedDoorRenderer {
                     0.0f
                 );
             }
-            return new SmoothQuad(quad, colors, lightCoords);
+            return new SmoothQuad(quad, brightness, lightCoords);
         }
 
         private QuadInstance prepareDirectionalSmoothQuad(
@@ -258,15 +259,28 @@ public final class AnimatedDoorRenderer {
             }
         }
 
+        // Writes vertices directly: Sodium's putBakedQuad ignores QuadInstance per-vertex brightness
         private static void renderSmoothQuads(VertexConsumer vertexConsumer, PoseStack.Pose pose, List<SmoothQuad> quads) {
-            QuadInstance quadInstance = new QuadInstance();
-            for (SmoothQuad quad : quads) {
-                quadInstance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+            Matrix4f matrix = pose.pose();
+            Vector3f position = new Vector3f();
+            Vector3f normal = new Vector3f();
+            for (SmoothQuad smoothQuad : quads) {
+                BakedQuad quad = smoothQuad.quad();
+                pose.transformNormal(quad.direction().getUnitVec3f(), normal);
+                int lightEmission = quad.materialInfo().lightEmission();
                 for (int vertex = 0; vertex < BakedQuad.VERTEX_COUNT; vertex++) {
-                    quadInstance.setColor(vertex, quad.colors()[vertex]);
-                    quadInstance.setLightCoords(vertex, quad.lightCoords()[vertex]);
+                    matrix.transformPosition(quad.position(vertex), position);
+                    long packedUv = quad.packedUV(vertex);
+                    int brightness = smoothQuad.brightness()[vertex];
+                    vertexConsumer.addVertex(
+                        position.x(), position.y(), position.z(),
+                        ARGB.color(255, brightness, brightness, brightness),
+                        UVPair.unpackU(packedUv), UVPair.unpackV(packedUv),
+                        OverlayTexture.NO_OVERLAY,
+                        LightCoordsUtil.lightCoordsWithEmission(smoothQuad.lightCoords()[vertex], lightEmission),
+                        normal.x(), normal.y(), normal.z()
+                    );
                 }
-                vertexConsumer.putBakedQuad(pose, quad.quad(), quadInstance);
             }
         }
 
@@ -313,24 +327,8 @@ public final class AnimatedDoorRenderer {
             return normal.normalize();
         }
 
-        private static int weightedColor(int xColor, int yColor, int zColor, float xWeight, float yWeight, float zWeight) {
-            int alpha = weightedChannel(ARGB.alpha(xColor), ARGB.alpha(yColor), ARGB.alpha(zColor), xWeight, yWeight, zWeight);
-            int red = weightedChannel(ARGB.red(xColor), ARGB.red(yColor), ARGB.red(zColor), xWeight, yWeight, zWeight);
-            int green = weightedChannel(ARGB.green(xColor), ARGB.green(yColor), ARGB.green(zColor), xWeight, yWeight, zWeight);
-            int blue = weightedChannel(ARGB.blue(xColor), ARGB.blue(yColor), ARGB.blue(zColor), xWeight, yWeight, zWeight);
-            return ARGB.color(alpha, red, green, blue);
-        }
-
         private static int weightedChannel(int x, int y, int z, float xWeight, float yWeight, float zWeight) {
             return Math.clamp(Math.round(x * xWeight + y * yWeight + z * zWeight), 0, 255);
-        }
-
-        private static int softenColor(int color, int target) {
-            int alpha = ARGB.alpha(color);
-            int red = softenChannel(ARGB.red(color), ARGB.red(target));
-            int green = softenChannel(ARGB.green(color), ARGB.green(target));
-            int blue = softenChannel(ARGB.blue(color), ARGB.blue(target));
-            return ARGB.color(alpha, red, green, blue);
         }
 
         private static int softenChannel(int value, int target) {
@@ -338,6 +336,6 @@ public final class AnimatedDoorRenderer {
         }
     }
 
-    private record SmoothQuad(BakedQuad quad, int[] colors, int[] lightCoords) {
+    private record SmoothQuad(BakedQuad quad, short[] brightness, int[] lightCoords) {
     }
 }

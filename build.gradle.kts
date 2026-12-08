@@ -1,5 +1,5 @@
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.15-SNAPSHOT"
+    id("net.fabricmc.fabric-loom") version "1.19.7"
     id("io.github.dexman545.outlet") version "1.8.+"
     id("core-script")
     id("pack-script")
@@ -48,20 +48,20 @@ dependencies {
     println("FabricLoader: ${outlet.loaderVersion()}\nFabricAPI: ${outlet.fapiVersion()}")
     implementation("net.fabricmc:fabric-loader:${outlet.loaderVersion()}")
     implementation("net.fabricmc.fabric-api:fabric-api:${outlet.fapiVersion()}")
-    compileOnly("com.terraformersmc:modmenu:20.0.1")
-    //runtimeOnly("com.terraformersmc:modmenu:20.0.1")
+    compileOnly("com.terraformersmc:modmenu:22.0.0-beta.2")
+    //runtimeOnly("com.terraformersmc:modmenu:22.0.0-beta.2")
 
     // Latest Sodium + Iris for the runClient dev environment
     val sodium = outlet.latestModrinthModVersion("sodium", setOf(gameVersion), setOf("fabric"))
     val iris = outlet.latestModrinthModVersion("iris", setOf(gameVersion), setOf("fabric"))
-    runtimeOnly("maven.modrinth:sodium:$sodium")
-    runtimeOnly("maven.modrinth:iris:$iris")
+    if (sodium != null) runtimeOnly("maven.modrinth:sodium:$sodium")
+    if (iris != null) runtimeOnly("maven.modrinth:iris:$iris")
 
     //
     // NeoForge compile stubs for the universal sources
     //
     compileOnly("net.neoforged:neoforge:${properties["neoForgeVersion"]}")
-    compileOnly("net.neoforged.fancymodloader:loader:12.0.0")
+    compileOnly("net.neoforged.fancymodloader:loader:13.0.0")
     compileOnly("net.neoforged:bus:8.0.5")
     compileOnly("net.neoforged:mergetool:2.0.7:api")
 }
